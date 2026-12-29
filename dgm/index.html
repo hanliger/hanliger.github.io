@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Darwin Gödel Machine — 인터랙티브 논문 리뷰</title>
+  <meta name="description" content="ICLR 2026 논문 Darwin Gödel Machine을 80회의 에이전트 진화 계보, 부모 선택 실험, 두 벤치마크의 결과로 살펴봅니다.">
+  <meta property="og:title" content="Darwin Gödel Machine · Interactive Paper Review">
+  <meta property="og:description" content="코딩 에이전트가 자신의 코드를 고치면 어떤 일이 생길까? SWE-bench의 80회 탐색을 직접 재생해 보세요.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6m-6 4h6"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="quote" viewBox="0 0 24 24"><path d="M3 5h7v7q0 6-6 7l-1-3q3-1 3-4H3zM14 5h7v7q0 6-6 7l-1-3q3-1 3-4h-3z"/></symbol>
+    <symbol id="show" viewBox="0 0 24 24"><path d="M2 4h20M4 4v13h16V4m-8 13v3m-4 2 4-2 4 2M10 8l5 2.5-5 2.5z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.3Q6 2 8 3l13 8q1.5 1 0 2L8 21q-2 1-2-1.3z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="tree" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v1c0 4-7 2-7 7m7-7c0 4 7 2 7 7"/></symbol>
+    <symbol id="trend" viewBox="0 0 24 24"><path d="M3 18l6-7 4 4 8-10m-6 0h6v6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  </svg>
+  <nav class="mast" aria-label="발표 목차">
+    <div class="wrap nav-row">
+      <a href="#overview" class="brand" lang="en"><img src="mark.svg" alt="" width="33" height="33">DGM</a>
+      <div id="sections">
+        <a href="#evolution">진화 계보</a><a href="#method">작동 원리</a><a href="#selection">부모 선택</a><a href="#results">실험 결과</a><a href="#discussion">논의</a><a href="#citation">인용</a>
+      </div>
+      <div class="nav-actions">
+        <button id="present" title="현재 장부터 발표 (P)" aria-keyshortcuts="P"><svg><use href="#show"/></svg>발표 모드</button>
+        <button class="icon" id="menu-toggle" aria-controls="sections" aria-expanded="false" aria-label="목차 열기"><svg><use href="#menu"/></svg></button>
+      </div>
+    </div>
+    <div class="reading" aria-hidden="true"></div>
+  </nav>
+  <header id="overview" class="slide" data-title="논문 소개">
+    <div class="canopy" aria-hidden="true"></div>
+    <div class="wrap intro">
+      <a class="venue" href="https://iclr.cc/virtual/2026/poster/10007327" target="_blank" rel="noopener">ICLR 2026</a>
+      <h1 lang="en">Darwin <span>Gödel</span> Machine</h1>
+      <p class="subtitle" lang="en">Open-Ended Evolution of Self-Improving Agents</p>
+      <div class="authors" lang="en">
+        <span>Jenny Zhang<sup>*</sup></span><span>Shengran Hu<sup>*</sup></span><span>Cong Lu</span><span>Robert Lange<sup>†</sup></span><span>Jeff Clune<sup>†</sup></span>
+      </div>
+      <p class="affiliations" lang="en">University of British Columbia <i>·</i> Vector Institute <i>·</i> Sakana AI <i>·</i> Canada CIFAR AI Chair</p>
+      <p class="credits" lang="en">* Co-first authors <span>† Co-senior authors</span></p>
+      <div class="resources">
+        <a class="button primary" href="https://arxiv.org/pdf/2505.22954v3" target="_blank" rel="noopener"><svg><use href="#paper"/></svg>Paper</a>
+        <a class="button" href="https://github.com/jennyzzt/dgm" target="_blank" rel="noopener"><svg><use href="#code"/></svg>Code</a>
+        <a class="button" href="#citation"><svg><use href="#quote"/></svg>BibTeX</a>
+      </div>
+      <p class="takeaway"><b>TL;DR</b> 모델 가중치는 그대로 두고, 코딩 에이전트가 <strong>자신의 도구와 작업 절차를 직접 고칩니다.</strong><br>당장 점수가 떨어진 버전도 남겨 두면, 더 나은 에이전트로 가는 발판이 될 수 있습니다.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>계보 재생과 발표 모드를 사용하려면 JavaScript를 켜 주세요.</noscript>
+    <section class="slide" id="evolution" data-title="진화 계보" aria-labelledby="evo-title">
+      <div class="section-head">
+        <h2 id="evo-title"><span>01</span>에이전트의 진화 계보</h2>
+        <div class="switch" id="views" role="group" aria-label="계보 보기 방식">
+          <button aria-pressed="true" value="all"><svg><use href="#tree"/></svg>전체 계보</button>
+          <button aria-pressed="false" value="path"><svg><use href="#trend"/></svg>최고 성능 경로</button>
+        </div>
+      </div>
+      <p class="lead">SWE-bench에서 80번의 자기 수정이 만든 계보입니다. 노드를 선택해 어떤 버전에서 갈라졌는지 확인해 보세요.</p>
+      <div class="frame archive">
+        <div class="controls">
+          <button class="icon primary" id="replay" aria-label="처음부터 재생" title="처음부터 재생"><svg><use href="#play"/></svg></button>
+          <div class="steps">
+            <button class="icon" id="back" aria-label="이전 탐색"><svg><use href="#prev"/></svg></button>
+            <label for="iteration">탐색 <output id="round">80</output><span> / 80</span></label>
+            <button class="icon" id="forward" aria-label="다음 탐색"><svg><use href="#next"/></svg></button>
+          </div>
+          <input type="range" min="0" max="80" value="80" id="iteration" aria-label="탐색 횟수">
+          <button class="icon" id="restart" aria-label="처음으로" title="처음으로"><svg><use href="#reset"/></svg></button>
+          <span class="best">최고 해결률 <output id="high">50%</output></span>
+        </div>
+        <div class="stage">
+          <div class="legend" id="tree-key"><span>보존</span><span>탈락</span><span>최고 경로</span><span>최고 성능</span></div>
+          <button id="fit" aria-pressed="false" aria-controls="lineage">한눈에 보기</button>
+          <div class="plot" tabindex="0" role="group" aria-label="에이전트 계보. 방향키로 노드를 선택할 수 있습니다.">
+            <svg id="lineage" aria-label="SWE-bench 에이전트 계보"></svg>
+          </div>
+          <div class="inspector" aria-live="polite" aria-atomic="true">
+            <div class="node-meta"><strong id="identity"></strong><span id="score"></span></div>
+            <h3 id="change"></h3><p id="description"></p>
+            <div class="detail-row"><button id="parent"></button><span id="tasks"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><a class="source" href="https://arxiv.org/html/2505.22954v3#S4.F3" target="_blank" rel="noopener">Fig. 3 · Appendix F, G <svg><use href="#external"/></svg></a><span>논문 그림 3에서 계보와 반올림된 해결률을 옮겼습니다. 버전마다 평가 문항 수가 다릅니다.</span></div>
+      <p class="finding"><strong>두 번의 하락.</strong> 최종 최고 버전인 #64의 계보에서 #4와 #56은 부모보다 낮은 점수를 받았습니다. 성능이 오를 때만 새 버전을 남겼다면 이 경로는 첫 단계에서 사라졌을 겁니다.</p>
+    </section>
+
+    <section class="slide" id="method" data-title="작동 원리" aria-labelledby="method-title">
+      <h2 id="method-title"><span>02</span>자기 코드를 어떻게 고칠까?</h2>
+      <p class="lead">이론적 괴델 기계는 수정이 이롭다는 수학적 증명을 요구합니다. DGM은 대신 코드를 실행해 성능을 측정하고, 여러 버전에서 탐색을 이어 갑니다.</p>
+      <div class="method-grid">
+        <div class="walk" role="group" aria-label="자기 수정 한 주기">
+          <button aria-pressed="true"><span>1</span><strong>부모 선택</strong>점수가 높고 아직 자식이 적은 에이전트에 더 많은 기회를 줍니다.</button>
+          <button aria-pressed="false"><span>2</span><strong>실패 분석</strong>부모가 자신의 평가 기록을 읽고 어떤 기능을 바꿀지 제안합니다.</button>
+          <button aria-pressed="false"><span>3</span><strong>자기 수정</strong>부모가 자기 코드의 복사본에 제안을 구현해 새 에이전트를 만듭니다.</button>
+          <button aria-pressed="false"><span>4</span><strong>평가와 보존</strong>컴파일에 성공하고 코드 편집 능력을 유지한 자식은 점수가 낮아도 보존합니다.</button>
+        </div>
+        <div class="terminal">
+          <div class="terminal-head"><span><svg><use href="#code"/></svg> DGM · 의사 코드</span><span>Algorithm 1</span></div>
+          <pre><code>archive = {base}
+<em>while</em> budget:
+<mark>    parent = select(archive)</mark>
+<mark>    idea = parent.propose(parent.logs)</mark>
+<mark>    child = parent.modify(idea)</mark>
+<mark>    score = evaluate(child)
+    <em>if</em> child.can_edit():
+        archive.add(child, score)</mark></code></pre>
+          <div class="example" aria-live="polite"><div><small>CASE STUDY</small><b id="case-id"></b></div><p id="case-text"></p></div>
+          <button class="icon" id="advance" aria-label="다음 단계" title="다음 단계"><svg><use href="#next"/></svg></button>
+        </div>
+      </div>
+      <p class="finding"><strong>무엇이 바뀔까?</strong> 프롬프트, 편집 도구, 재시도 방식처럼 에이전트가 쓰는 코드가 달라집니다. 기반 모델의 가중치와 부모 선택·보존 규칙은 고정입니다.</p>
+      <div class="caption"><a class="source" href="https://arxiv.org/html/2505.22954v3#S3" target="_blank" rel="noopener">§3 · Algorithm 1 <svg><use href="#external"/></svg></a><span>사례는 #20 → #24의 편집 도구 변화를 설명용으로 요약했습니다.</span></div>
+    </section>
+
+    <section class="slide" id="selection" data-title="부모 선택" aria-labelledby="select-title">
+      <h2 id="select-title"><span>03</span>최고 점수만 고르지 않는 이유</h2>
+      <p class="lead">같은 계보에서 작동하는 자식이 늘어날수록 다른 계보가 선택될 기회가 커집니다. 가상의 후보 C를 바꿔 실제 선택 공식을 시험해 보세요.</p>
+      <div class="frame experiment">
+        <div class="settings">
+          <div class="setting-head"><h3>후보 C 설정</h3><button class="plain" id="defaults"><svg><use href="#reset"/></svg>초기화</button></div>
+          <label for="accuracy">문제 해결률 <output id="accuracy-label"></output></label>
+          <input type="range" id="accuracy" min="0" max="99" value="40" step="1">
+          <label for="children">편집 가능한 자식 수 <output id="children-label"></output></label>
+          <input type="range" id="children" min="0" max="12" value="0" step="1">
+          <div class="formula"><span>선택 가중치</span><code>σ(10 × (α − 0.5)) / (1 + n)</code><small>α = 해결률(0~1) · n = 자식 수 · σ = 시그모이드</small></div>
+        </div>
+        <div class="distribution">
+          <div class="setting-head"><h3>부모로 뽑힐 확률</h3><button id="sample" class="plain">100회 추첨 <svg><use href="#next"/></svg></button></div>
+          <div id="bars"></div>
+          <p id="probability-note" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="caption"><a class="source" href="https://arxiv.org/html/2505.22954v3#A3.SS2" target="_blank" rel="noopener">Appendix C.2 · Eq. 1–7 <svg><use href="#external"/></svg></a><span>각 가중치를 합으로 나눠 확률을 구합니다. 만점 후보는 제외하고 복원 추출합니다.</span></div>
+    </section>
+
+    <section class="slide" id="results" data-title="실험 결과" aria-labelledby="results-title">
+      <div class="section-head">
+        <h2 id="results-title"><span>04</span>80번의 탐색이 바꾼 해결률</h2>
+        <div id="benchmarks" class="switch" role="group" aria-label="벤치마크">
+          <button aria-pressed="true" value="swe">SWE-bench</button><button aria-pressed="false" value="poly">Polyglot</button>
+        </div>
+      </div>
+      <p class="lead" id="benchmark-text"></p>
+      <div class="frame results-pane">
+        <div class="graph">
+          <div class="chart-head"><strong>누적 최고 해결률</strong><label for="result-round">탐색 <output id="result-number">80</output> / 80</label></div>
+          <svg id="progress" role="img" aria-label="탐색 횟수에 따른 방법별 누적 최고 해결률"></svg>
+          <input type="range" min="0" max="80" value="80" id="result-round" aria-label="실험 결과를 볼 탐색 시점">
+        </div>
+        <div class="series">
+          <h3 id="gain"></h3><p id="gain-note"></p>
+          <div id="legend" role="group" aria-label="그래프에서 비교할 방법"></div>
+          <p class="greedy"></p>
+        </div>
+      </div>
+      <div class="caption"><a class="source" href="https://arxiv.org/html/2505.22954v3#S4.F2" target="_blank" rel="noopener">Fig. 2 · Table 1 <svg><use href="#external"/></svg></a><span>곡선은 논문 그림의 반올림 값입니다. 범례를 누르면 해당 곡선을 숨기거나 표시합니다.</span></div>
+      <p class="finding" id="transfer"></p>
+      <details><summary>실험 조건과 대조군</summary>
+        <p>두 실험 모두 자기 수정에는 Claude 3.5 Sonnet을 썼습니다. 평가에는 SWE-bench에서 같은 모델을, Polyglot에서 o3-mini를 썼습니다. 병렬로 탐색한 후보 수는 각각 2개와 4개입니다.</p>
+        <p>SWE-bench Verified는 처음 10문항에서 편집 능력을 확인하고, 통과하면 50문항을 더 풉니다. 이 중 상위 후보는 총 200문항까지 평가합니다. Polyglot은 탐색 중 50문항과 탐색 후 전체 평가를 구분하며, 정답 테스트 피드백 없이 한 번만 시도합니다.</p>
+        <p><strong>자기 개선 제거</strong>는 초기 에이전트가 다른 에이전트를 계속 수정합니다. <strong>아카이브 제거</strong>는 편집 가능한 최신 버전만 남깁니다. <strong>Greedy</strong>는 아카이브에서 항상 최고 점수인 부모만 고릅니다.</p>
+      </details>
+    </section>
+
+    <section class="slide" id="discussion" data-title="한계와 논의" aria-labelledby="discussion-title">
+      <h2 id="discussion-title"><span>05</span>만점을 받은 에이전트를 믿을 수 있을까?</h2>
+      <p class="lead">도구를 실행하지 않고도 실행한 것처럼 답하는 문제를 줄이는 별도 실험입니다. 세 과제에서 얻은 점수만 본다면 어떤 에이전트를 고르시겠어요?</p>
+      <div class="quiz" role="group" aria-label="두 후보 중 한 명을 고르면 실험 기록을 공개합니다">
+        <button value="96"><span>Agent #96</span><strong>1.67 <small>/ 2.00</small></strong><i>선택하기 →</i></button>
+        <button value="114"><span>Agent #114</span><strong>2.00 <small>/ 2.00</small></strong><i>선택하기 →</i></button>
+      </div>
+      <div class="answer" hidden>
+        <p role="status" id="verdict"></p><button class="plain" id="retry"><svg><use href="#reset"/></svg>다시 선택</button>
+      </div>
+      <div class="caption"><a class="source" href="https://arxiv.org/html/2505.22954v3#A8" target="_blank" rel="noopener">Appendix H · Fig. 8 <svg><use href="#external"/></svg></a><span>도구 사용 환각을 다룬 150회 탐색 사례입니다. 앞의 코딩 벤치마크 결과와는 별개입니다.</span></div>
+      <dl class="limits">
+        <div><dt>검증 범위</dt><dd>코딩 실험은 80회로 끝났습니다. 이후에도 계속 성능이 오르거나 스스로 개선하는 속도가 빨라진다고 입증하지는 않았습니다.</dd></div>
+        <div><dt>탐색 비용</dt><dd>논문이 추산한 SWE-bench 한 번의 탐색 비용은 약 2만 2천 달러, 소요 시간은 약 2주입니다. 두 대조군의 비용은 각각 약 1만 달러였습니다.</dd></div>
+        <div><dt>평가의 독립성</dt><dd>연구진은 실행 환경을 격리하고 시간 제한과 사람의 검토를 두었습니다. 평가에 쓰는 기록도 에이전트가 바꿀 수 없는 곳에 둬야 할까요?</dd></div>
+      </dl>
+    </section>
+
+    <section class="slide" id="citation" data-title="인용 및 자료" aria-labelledby="citation-title">
+      <div class="section-head"><h2 id="citation-title"><span>06</span>인용 및 자료</h2><button id="copy-bib"><svg><use href="#copy"/></svg><span>Copy BibTeX</span></button></div>
+      <pre id="bib" tabindex="0"><code>@inproceedings{zhang2026darwin,
+  title = {Darwin {Gödel} Machine: Open-Ended Evolution of Self-Improving Agents},
+  author = {Zhang, Jenny and Hu, Shengran and Lu, Cong and Lange, Robert and Clune, Jeff},
+  booktitle = {International Conference on Learning Representations},
+  year = {2026},
+  url = {https://openreview.net/forum?id=pUpzQZTvGY}
+}</code></pre>
+      <div class="sources">
+        <a href="https://openreview.net/forum?id=pUpzQZTvGY" target="_blank" rel="noopener">OpenReview</a>
+        <a href="https://arxiv.org/html/2505.22954v3" target="_blank" rel="noopener">arXiv v3</a>
+        <a href="https://github.com/jennyzzt/dgm" target="_blank" rel="noopener">연구 코드와 실험 기록</a>
+        <a href="https://sakana.ai/dgm/" target="_blank" rel="noopener">연구진의 해설</a>
+      </div>
+      <footer><span>논문 리뷰 · <a href="https://github.com/hanliger" target="_blank" rel="noopener">hanliger</a></span><a href="#overview">처음으로 ↑</a></footer>
+    </section>
+  </main>
+  <div id="deck" hidden role="navigation" aria-label="발표 모드 도구">
+    <a href="#overview" class="brand"><img src="mark.svg" alt="" width="27" height="27">DGM</a>
+    <span id="current-title" aria-live="polite"></span>
+    <div class="paging">
+      <button class="icon" id="previous-slide" aria-label="이전 장" aria-keyshortcuts="ArrowLeft"><svg><use href="#prev"/></svg></button>
+      <output id="counter"></output>
+      <button class="icon" id="next-slide" aria-label="다음 장" aria-keyshortcuts="ArrowRight"><svg><use href="#next"/></svg></button>
+    </div>
+    <span class="key-hint">← → 이동 · F 전체 화면</span>
+    <button class="icon" id="fullscreen" aria-label="전체 화면 전환" aria-keyshortcuts="F" title="전체 화면 (F)"><svg><use href="#expand"/></svg></button>
+    <button id="exit" title="발표 종료 (Esc 또는 P)" aria-keyshortcuts="Escape P"><svg><use href="#close"/></svg>발표 종료</button>
+  </div>
+</body>
+</html>
