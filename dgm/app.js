@@ -103,6 +103,15 @@ setScene('boundary',['기반 모델','에이전트 코드','탐색 규칙'], ind
   <div class="layers" data-level="${index}"><div>탐색 규칙　·　부모 선택<div>에이전트　·　도구와 절차<div>기반 모델　·　가중치</div></div></div></div><p>${['고정 · 모델을 다시 학습하지 않는다.','수정 가능 · 예를 들어 긴 대화를 자동 요약한다.','고정 · 에이전트가 자기 선택 규칙까지 바꾸지는 않는다.'][index]}</p>`);
 
 const phases = ['부모 선택','진단과 수정','자식 평가','보관'];
+function archiveDiagram(phase) {
+  const locations = [[44,83],[141,45],[141,119],[244,105]];
+  const labels = ['초기 버전','다른 가지','부모','자식'];
+  const edges = [[0,1],[0,2],[2,3]];
+  return `<div class="archive-diagram">${svg(300,156,edges.filter((_,position)=>position<2 || phase>0).map(([from,to])=>{
+    const [left,top]=locations[from], [right,bottom]=locations[to];
+    return `<path d="M${left} ${top} Q${left+55} ${top} ${right} ${bottom}" class="${to===3?'new-edge':''}" pathLength="1"/>`;
+  }).join('')+locations.slice(0,phase?4:3).map(([left,top],position)=>`<g transform="translate(${left} ${top})"><circle r="${position===(phase?3:2)?12:7}" fill="${position===(phase?3:2)?'var(--green)':'var(--paper)'}"/><text y="-20" text-anchor="middle">${position===3 && phase===3?'보관된 자식':labels[position]}</text></g>`).join(''))}</div>`;
+}
 setScene('loop', phases, index => `
   <div class="split"><div class="terminal"><small>Algorithm 1　/　한 번의 반복</small><pre>${['parent = select(archive)','child = parent.modify(parent)','score = evaluate(child)','if child.is_valid():\n    archive.add(child, score)'].map((code, line) => `<span class="${index === line ? 'lit':''}">${code}</span>`).join('')}</pre></div>
   <div><small>STEP 0${index+1}　/　04</small><h3>${['어디서 출발할까?','빈 패치가 자주 나온다면?','정말 더 잘 풀까?','점수가 하락했다면?'][index]}</h3><p>${['보관소에서 한 부모를 고른다. 가장 최근에 만든 버전일 필요는 없다.','별도 모델이 실패 기록을 진단한다. 부모는 자기 코드의 사본에 빈 패치를 검사하고 재시도하는 절차를 추가한다.','자식 에이전트에게 코딩 과제를 풀게 한다. 테스트를 통과한 문제의 비율로 성능을 측정한다.','기본 편집 기능이 남아 있으면 보관한다. 더 낮은 점수의 자식도 다음 반복에서 부모가 될 수 있다.'][index]}</p></div></div>`);
@@ -208,27 +217,62 @@ for (const key of ['limits','lessons']) {
 function updateStep() {
   const scene = scenes.get(slides[current].id);
   const button = find('#step');
-  button.hidden = !scene;
-  if (!scene) return;
-  const last = scene.index === scene.labels.length - 1;
-  button.innerHTML = `${last ? '다음 장' : '다음 단계'}　${scene.index+1}/${scene.labels.length} <kbd>Space</kbd>`;
+  const step = scene ? scene.index : 0;
+  const position = starts[current] + step;
+  const slide = slides[current];
+  const paragraph = slide.querySelector('.panel > p:last-child');
+  const caption = (paragraph && paragraph.textContent) || (captions[slide.id] || [])[step] || slide.querySelector('.panel h3,.lead,h2,h1').textContent;
+  find('#subtitle').textContent = caption;
+  if(paragraph)paragraph.classList.add('spoken');
+  if(slide.id==='loop'){
+    const host=slide.querySelector('.panel .split > :last-child');
+    if(!host.querySelector('.archive-diagram'))host.insertAdjacentHTML('afterbegin',archiveDiagram(scene.index));
+  }
+  find('#timeline').value=position;
+  find('#timeline').setAttribute('aria-valuetext',`${current+1}장 · ${caption}`);
+  button.disabled = position===beats.length-1;
+  button.innerHTML = `${button.disabled?'발표 끝':scene && scene.index<scene.labels.length-1?'다음 구절':'다음 장면'} <kbd>Space</kbd>`;
+  find('#chapter').textContent=`${slide.dataset.part}　·　${step+1}/${scene ? scene.labels.length : 1}`;
+  const hash=`#${slide.id}${step?'/'+(step+1):''}`;
+  if(location.hash!==hash)history.replaceState(null,'',hash);
 }
-function go(index) {
+const captions={
+  cover:['같은 모델에 더 좋은 편집 도구를 주면, 다음 도구까지 더 잘 만들 수 있을까요?'],
+  bench:['실제 저장소의 이슈 수정과 여러 언어의 구현 과제를 각각 평가합니다.'],
+  editor:['두 후보 모두 편집을 바꿨지만, #24는 파일 전체 대신 고칠 문자열만 지정합니다.'],
+  loop:['보관소의 어느 버전에서든 다음 가지를 시작할 수 있습니다.','부모 코드를 복사해 고치면 새 가지가 하나 생깁니다.','자식에게 문제를 풀게 해 수정의 효과를 측정합니다.','편집 기능이 남은 자식은 점수가 낮아도 보관합니다.'],
+  synthesis:['변이를 남기는 자연선택과 자기 코드를 고치는 프로그램을 한 루프로 묶습니다.'],
+  limits:['80회 뒤의 개선은 관찰했지만, 그 이후의 속도는 모릅니다.','적은 문제에서 얻은 점수로 부모의 순위가 달라질 수 있습니다.','목표와 채점 기준은 사람이 정했습니다.','탐색 길이, 평가 비용, 목표의 범위가 결론의 경계입니다.'],
+  lessons:['첫 사례의 한 줄처럼, 고칠 범위를 지정하는 도구가 달라졌습니다.','낮은 점수를 받은 버전도 최고 버전의 조상이 될 수 있습니다.','점수가 올랐다면 실제 행동도 함께 확인해야 합니다.','모델이 같아도 도구를 만들고 물려주는 과정에서 성능이 달라졌습니다.'],
+  sources:['질문에 따라 원문의 실험 조건과 부록을 바로 확인할 수 있습니다.'],
+  results:[null,'탐색용 50문제와 전체 재평가를 구분해서 읽어 주세요.'],
+  transfer:[null,'전이의 방향에 따라 향상 폭이 달라집니다.'],
+  ablation:[null,null,'동일한 열 안에서 각 방법과 전체 DGM을 비교해 보세요.']
+};
+const beats=[], starts=slides.map((slide,index)=>{
+  const start=beats.length;
+  const scene=scenes.get(slide.id);
+  (scene ? scene.labels : ['']).forEach((_,step)=>beats.push([index,step]));
+  return start;
+});
+find('#timeline').max=beats.length-1;
+function go(index,step=0) {
   const target = Math.max(0,Math.min(slides.length-1,index));
-  location.hash = String(target+1);
+  const hash=`#${slides[target].id}${step?'/'+(step+1):''}`;
+  if(location.hash!==hash)history[target===current?'replaceState':'pushState'](null,'',hash);
+  render();
 }
-function advance() {
-  const scene = scenes.get(slides[current].id);
-  if (scene && scene.index+1 < scene.labels.length) scene.show(scene.index+1);
-  else go(current+1);
+function seek(position) {
+  go(...beats[Math.max(0,Math.min(beats.length-1,position))]);
 }
+function advance(){seek(Number(find('#timeline').value)+1)}
 function render() {
-  const requested = Number(location.hash.slice(1));
-  current = Number.isInteger(requested) && requested >= 1 && requested <= slides.length ? requested - 1 : 0;
+  const [key,rawStep]=location.hash.slice(1).split('/');
+  current = Math.max(0,slides.findIndex((slide,index)=>key===slide.id || key===String(index+1)));
   slides.forEach((slide,index) => { slide.hidden = current !== index; });
-  find('#chapter').textContent = slides[current].dataset.part;
+  const scene=scenes.get(slides[current].id);
+  if(scene)scene.show(Math.min(scene.labels.length-1,Math.max(0,(parseInt(rawStep,10)||1)-1)));
   find('#count').textContent = `${String(current+1).padStart(2,'0')} / ${slides.length}`;
-  find('#progress').style.width = `${100*(current+1)/slides.length}%`;
   find('#prev').disabled = current === 0;
   find('#next').disabled = current === slides.length-1;
   find('#deck').scrollTop = 0;
@@ -247,6 +291,8 @@ find('#prev').onclick = () => go(current-1);
 find('#next').onclick = () => go(current+1);
 find('#start').onclick = () => go(1);
 find('#step').onclick = advance;
+find('#timeline').oninput=event=>seek(Number(event.target.value));
+find('#cc').onclick=()=>{const off=document.body.classList.toggle('captions-off');find('#cc').setAttribute('aria-pressed',String(!off));};
 find('#notes').onclick = () => find('#notes').setAttribute('aria-pressed',String(document.body.classList.toggle('show-notes')));
 find('#full').hidden = !document.fullscreenEnabled;
 find('#full').onclick = async () => {
@@ -255,8 +301,9 @@ find('#full').onclick = async () => {
 };
 document.addEventListener('keydown', event => {
   if (contents.open || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.key === ' ' && event.target.matches('button:focus-visible,a:focus-visible') && event.target.id !== 'step' && event.target.id !== 'next') return;
-  const action = {ArrowLeft:()=>go(current-1),PageUp:()=>go(current-1),ArrowRight:()=>go(current+1),PageDown:()=>go(current+1),Home:()=>go(0),End:()=>go(slides.length-1),' ':advance,n:()=>find('#notes').click(),f:()=>find('#full').click(),Escape:()=>{if(document.body.classList.contains('show-notes')) find('#notes').click();}}[event.key];
+  if (event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+  if (event.key === ' ' && event.target.matches('button:focus-visible,a:focus-visible') && !['step','next'].includes(event.target.id)) return;
+  const action = {ArrowLeft:()=>seek(Number(find('#timeline').value)-1),PageUp:()=>go(current-1),ArrowRight:advance,PageDown:()=>go(current+1),Home:()=>go(0),End:()=>go(slides.length-1),' ':advance,c:()=>find('#cc').click(),n:()=>find('#notes').click(),f:()=>find('#full').click(),Escape:()=>{if(document.body.classList.contains('show-notes')) find('#notes').click();}}[event.key];
   if (action) { event.preventDefault(); action(); }
 });
 let touchStart;

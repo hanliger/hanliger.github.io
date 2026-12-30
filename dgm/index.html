@@ -152,11 +152,13 @@
   <aside>발표는 이전 장에서 마쳐도 됩니다. 질문이 나오면 목차에서 관련 장으로 돌아가거나, 이 장의 원문 링크에서 그림과 실험 조건을 확인하세요.</aside>
 </section>
 </main>
+<div id="subtitle" aria-live="polite"></div>
 <nav aria-label="발표 제어">
-  <div id="progress"></div>
+  <input id="timeline" type="range" min="0" step="1" value="0" aria-label="발표 구절 탐색">
   <button id="menu" aria-haspopup="dialog">☷　목차</button><button id="notes" aria-pressed="false">노트 <kbd>N</kbd></button><button id="full">전체 화면 <kbd>F</kbd></button>
-  <button id="step" hidden>다음 단계</button>
+  <button id="cc" aria-label="자막 표시" aria-pressed="true">자막 <kbd>C</kbd></button>
+  <button id="step">다음 구절 <kbd>Space</kbd></button>
   <div class="pager"><button id="prev" aria-label="이전 슬라이드">←</button><output id="count" aria-live="polite"></output><button id="next" aria-label="다음 슬라이드">→</button></div>
 </nav>
-<dialog id="toc" aria-label="발표 목차"><button id="close">닫기 ×</button><h2>발표 목차</h2><p>← → 장 이동　·　Space 단계 진행　·　N 노트　·　F 전체 화면</p><div id="items"></div></dialog>
+<dialog id="toc" aria-label="발표 목차"><button id="close">닫기 ×</button><h2>장면 선택</h2><p>← → 구절 이동　·　Space 다음 구절　·　Page Up / Down 장 이동　·　C 자막　·　N 노트　·　F 전체 화면</p><div id="items"></div></dialog>
 </body></html>
