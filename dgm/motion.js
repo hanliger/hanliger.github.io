@@ -1,8 +1,5 @@
-
-
-const white='#f4f5f7',muted='#a7afbf',subtle='#758195',grid='#28303c',ink='#000000';
-const aqua='#66f4db',purple='#b09bff',gold='#ffb967',blue='#72afff',red='#ff8268';
-const palette=[aqua,gold,blue,red,purple,'#e4f28b'];
+const inkText='#2d271c',muted='#68583f',subtle='#80745c',grid='#c6b997',paper='#f3e8cc';
+const pine='#185444',plum='#77506a',rust='#9a451e',indigo='#305574',red='#a12d1a';
 const clamp=(t,a=0,b=1)=>Math.max(a,Math.min(t,b));
 const mix=(a,b,f)=>a+(b-a)*f;
 const smooth=t=>t*t*(3-2*t);
@@ -11,11 +8,11 @@ const aligned=(s,n=2)=>String(s).padStart(n,'0');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const surface=document.querySelector('#image');
 const ctx=surface.getContext('2d',{alpha:false});
-const face='Pretendard,Arial,sans-serif',mono='ui-monospace,"SFMono-Regular",Consolas,monospace';
+const face='Caslon, Field, Pretendard, serif',mono='ui-monospace,"SFMono-Regular",Consolas,monospace';
 const art={};
 const tau=Math.PI*2;
 let waveOffset=0;
-const mediaReady=Promise.allSettled([document.fonts.load('600 42px Pretendard'), ...['darwin','godel'].map(name=>{
+const mediaReady=Promise.allSettled([document.fonts.load('600 42px Pretendard'),document.fonts.load('700 42px Field','탐험'),document.fonts.load('600 46px Caslon'),document.fonts.load('italic 400 46px Caslon'), ...['darwin','godel'].map(name=>{
   const image=new Image();art[name]=image;image.src=name+'.jpg';return image.decode();
 })]);
 const layers={};
@@ -33,7 +30,7 @@ function compose(cut){
 }
 function paintFrame(nodes){
   ctx.setTransform(surface.width/1600,0,0,surface.height/900,0,0);
-  ctx.fillStyle=ink;ctx.fillRect(0,0,1600,900);
+  drawPaper();
   ctx.save();ctx.beginPath();ctx.rect(0,0,1600,756);ctx.clip();
   for(const obj of nodes.values()){
     if(obj.alpha<=.001) continue;
@@ -80,20 +77,20 @@ function roll(target,ms=680,continuous=false){
   }
   raf=requestAnimationFrame(step);
 }
-function textAt(value,x,y,size,color=white,weight=540,align='left',width=1500,font=face,space=0){
+function textAt(value,x,y,size,color=inkText,weight=540,align='left',width=1500,font=face,space=0){
   ctx.font=weight+' '+size+'px '+font;
   ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';
   ctx.letterSpacing=space+'px';
   ctx.fillText(value,x,y,width);ctx.letterSpacing='0px';
 }
-function label(id,value,x,y,size,color=white,weight=590,align='left',width=1450,opacity=1,delay=0){
+function label(id,value,x,y,size,color=inkText,weight=590,align='left',width=1450,opacity=1,delay=0){
   put('type/'+id+'/'+value,[x,y,size,width],(xx,yy,ss,ww)=>{
-    textAt(value,xx,yy,ss,color,weight,align,ww,face,ss>44?-ss*.035:-.3);
+    textAt(value,xx,yy,ss,color,weight,align,ww,face,ss>44?-ss*.024:-.2);
   },opacity,delay);
 }
-const mid=(id,value,x,y,size,color=white,width=1400,alpha=1,weight=610)=>label(id,value,x,y,size,color,weight,'center',width,alpha);
+const mid=(id,value,x,y,size,color=inkText,width=1400,alpha=1,weight=610)=>label(id,value,x,y,size,color,weight,'center',width,alpha);
 function tag(id,value,x,y,color=muted,align='left',size=20,alpha=1){
-  put('tag/'+id+'/'+value,[x,y,size],(a,b,s)=>textAt(value.replace(/[a-z]+/g,s=>s.toUpperCase()),a,b,s,color,620,align,1500,face,s*.125),alpha);
+  put('tag/'+id+'/'+value,[x,y,size],(a,b,s)=>textAt(value.replace(/[a-z]+/g,s=>s.toUpperCase()),a,b,s,color,620,align,1500,face,s*.082),alpha);
 }
 function line(x,y,u,v,color=grid,w=2,dash=[]){
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);
@@ -103,13 +100,9 @@ function circle(x,y,r,col,fill=true,w=2){
   ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,tau);
   if(fill){ctx.fillStyle=col;ctx.fill();}else{ctx.lineWidth=w;ctx.strokeStyle=col;ctx.stroke();}
 }
-function glow(x,y,r,col){
-  const g=ctx.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');
-  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
-}
-function node(x,y,col,r=8){
-  glow(x,y,r*3.7,col+'4a');circle(x,y,r+3,ink);circle(x,y,r,col);
+function node(cx,cy,color,radius=8){
+  circle(cx,cy,radius+2,paper);circle(cx,cy,radius,color);
+  if(radius>9)circle(cx,cy,radius-3,paper,false,1.2);
 }
 function rect(x,y,w,h,color,stroke=0,r=0){
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);
@@ -126,8 +119,8 @@ function graph(pts,color,w=4,dash=[]){
   ctx.strokeStyle=color;ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=w;
   ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
 }
-function midway(key,word,second,accent=aqua){
-  mid(key,word,800,335,112,white,1440);
+function midway(key,word,second,accent=pine){
+  mid(key,word,800,335,112,inkText,1440);
   mid(key+'2',second,800,475,112,accent,1440);
 }
 function seeded(seed){
