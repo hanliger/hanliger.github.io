@@ -1,164 +1,54 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Darwin Gödel Machine · 논문 발표</title>
-<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><title>Darwin Gödel Machine · 논문 발표</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=film1">
 </head>
 <body>
-<header><span class="brand"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M3 24Q17 24 17 14T31 4M17 14Q17 24 31 24"/><circle cx="3" cy="24" r="3"/><circle cx="31" cy="4" r="3"/><circle cx="31" cy="24" r="3"/></svg> DGM <span> /　PAPER SEMINAR</span></span><span id="chapter"></span></header>
-<main id="deck">
-<section id="cover" data-part="ICLR 2026">
-  <div class="hero"><div><small>ICLR 2026　/　PAPER SEMINAR</small>
-    <h1>Darwin<br>Gödel <em>Machine</em></h1>
-    <p class="subtitle">Open-Ended Evolution of Self-Improving Agents</p>
-    <p>같은 언어 모델을 쓰면서도 코딩 에이전트는<br>자기 코드를 고쳐 더 나아질 수 있을까?</p>
-    <button id="start">발표 시작　→</button></div><div id="tree" aria-hidden="true"></div></div>
-  <footer>Jenny Zhang · Shengran Hu · Cong Lu · Robert Lange · Jeff Clune</footer>
-  <aside>같은 모델을 두 번 쓰더라도 도구와 작업 순서가 달라지면 다른 결과를 낼 수 있습니다. 오늘은 그 도구를 누가 개선할 수 있는지 살펴봅니다.</aside>
-</section>
-<section id="patch" data-part="문제 설정" hidden>
-  <h2>한 줄만 고치면 되는데, 왜 실패할까?</h2>
-  <div class="split"><div><p class="lead">긴 파일에서 조건 하나를 바꾸면 되는 문제다.</p><p>도구가 파일 전체를 다시 쓰도록 요구한다면, 정답을 알아도 다른 줄을 빠뜨릴 수 있다.</p></div><div class="scene"></div></div>
-  <footer>§1, §5 · 논문의 편집 도구 사례를 바탕으로 구성한 예시</footer>
-  <aside>한 번의 버그 수정은 그 문제에서 끝납니다. 반면 편집 명령을 바꾸면 이후 모든 문제에 영향을 줍니다. DGM은 이 두 번째 종류의 수정을 자동화합니다.</aside>
-</section>
-<section id="designer" data-part="문제 설정" hidden>
-  <h2>누가 다음 에이전트를 설계하는가?</h2>
-  <div class="split"><div class="scene"></div><div><p class="lead">다음 패치를 만드는 방식까지 바꿀 수 있을까?</p><p>새 편집 도구를 물려받은 에이전트가 다음 설계자가 된다면, 자기 코드를 고칠 때도 그 도구를 쓸 수 있다.</p></div></div>
-  <footer>§1–3 · 작업을 수행하는 능력과 후속 버전을 만드는 능력</footer>
-  <aside>핵심 가설을 두 부분으로 나눠 주세요. 첫째, 좋은 작업자가 더 좋은 설계자가 될 수 있는가? 둘째, 지금 최고가 아닌 설계자를 남겨 두는 것이 유리한가? 뒤의 비교 실험이 이 질문에 하나씩 대응합니다.</aside>
-</section>
-<section id="darwin" data-part="이름의 유래 · 1" hidden>
-  <h2>다윈은 부리 모양의 차이를 어떻게 설명할까?</h2>
-  <div class="bio"><figure><img src="darwin.jpg" alt="줄리아 마거릿 캐머런이 1868년에 촬영한 찰스 다윈"><figcaption>Charles Darwin <span>1809–1882</span></figcaption></figure>
-  <div><small>1859　/　『종의 기원』과 자연선택</small><p>같은 종 안에서도 부리 모양은 조금씩 다르다. 먹이에 잘 맞는 부리를 가진 새가 더 많은 새끼를 남기고, 그 특징이 유전되면 여러 세대 뒤에는 그 부리가 더 흔해질 수 있다.</p><div class="scene"></div></div></div>
-  <footer><strong>DGM에서는</strong>　부리의 차이 → 도구의 차이　/　먹이 환경 → 평가 과제　/　자손 → 수정된 버전　·　<a href="https://darwin-online.org.uk/converted/published/1859_Origin_F373/1859_Origin_F373.html">『종의 기원』 4장 ↗</a></footer>
-  <aside>새 한 마리가 마음먹고 부리를 바꾸는 게 아닙니다. 먼저 유전되는 차이가 있고, 환경에 따라 자손을 남기는 정도가 다릅니다. 먹이를 바꿔 보여 주세요. DGM에서 부리에 해당하는 것은 각 버전의 편집 도구이고, 환경에 해당하는 것은 평가 과제입니다. 자연과 달리 DGM은 과거 버전을 다시 선택할 수 있습니다.</aside>
-</section>
-<section id="godel" data-part="이름의 유래 · 2" hidden>
-  <h2>괴델은 수학이 자기 자신을 말하게 했다</h2>
-  <div class="bio"><figure><img src="godel.jpg" alt="1925년의 쿠르트 괴델"><figcaption>Kurt Gödel <span>1906–1978</span></figcaption></figure>
-  <div><small>1931　/　불완전성 정리</small><p>괴델은 수식과 증명에 번호를 붙였다. 덕분에 산술 안에서 ‘어떤 문장에 증명이 있는가’를 표현하고, 자기 자신의 증명 가능성을 말하는 문장까지 만들 수 있었다.</p><div class="scene"></div></div></div>
-  <footer><strong>괴델 머신으로 이어지는 발상</strong>　문장이 자신을 가리키듯, 프로그램도 자기 코드를 분석 대상으로 삼을 수 있다.　<a href="https://plato.stanford.edu/entries/goedel-incompleteness/">불완전성 정리 ↗</a></footer>
-  <aside>충분한 산술을 표현하는 일관되고 효과적으로 공리화된 형식 체계에는 그 안에서 증명도 반증도 할 수 없는 문장이 있습니다. 이것이 첫 번째 불완전성 정리의 현대적 표현입니다. 번호 17은 이해를 돕기 위한 가상 번호이고 실제로는 산술화와 대각화가 필요합니다. DGM이 불완전성 정리로 성능 향상을 증명하는 것은 아닙니다.</aside>
-</section>
-<section id="machine" data-part="이름의 유래 · 3" hidden>
-  <h2>자기 자신을 가리키는 프로그램이라면?</h2>
-  <div class="split"><div><small>2003　/　위르겐 슈미트후버의 Gödel Machine</small><p class="lead">프로그램이 자기 코드까지 분석해서 더 나은 버전으로 바꾼다.</p><p>단, 지금 수정하는 편이 계속 증명을 찾는 것보다 유리하다는 사실을 먼저 증명해야 한다.</p></div><div class="scene"></div></div>
-  <footer><a href="https://arxiv.org/abs/cs/0309048">Schmidhuber, Gödel Machines (2003) ↗</a> · DGM §3</footer>
-  <aside>괴델은 수학자이고, 괴델 머신을 제안한 사람은 슈미트후버입니다. 이름을 잇는 고리는 자기참조입니다. 긴 코드를 요약하는 기능이 앞으로 만날 과제에서 어느 정도 도움을 줄지 미리 증명하는 일은 어렵습니다. 그 조건을 어떻게 바꾸면 실제로 돌릴 수 있을까요?</aside>
-</section>
-<section id="synthesis" data-part="이름의 유래 · 4" hidden>
-  <h2>자기 수정에 자연선택을 더하면</h2>
-  <div class="scene"></div><p class="takeaway">자기 코드의 사본을 고쳐 여러 후손을 만들고, 실제 문제를 풀게 해 다음 부모를 고른다.</p>
-  <footer>DGM §3 · 자기참조는 괴델 머신에서, 변이와 선택은 다윈의 자연선택에서 가져왔다.</footer>
-  <aside>‘괴델’이라는 이름 때문에 모든 수정이 안전하거나 유리하다고 증명했다는 오해가 생길 수 있습니다. 다윈이라는 단어는 변이와 선택을 뜻합니다. 개별 자식이 부모보다 못할 수 있다는 점이 뒤의 계보 사례에서 중요해집니다.</aside>
-</section>
-<section id="boundary" data-part="방법" hidden>
-  <h2>바뀌는 것은 에이전트의 코드다</h2>
-  <div class="split"><div class="scene"></div><div><p class="lead">모델 가중치는 고정한다.</p><p>파일 편집 명령이나 대화 요약 방식, 패치를 비교하는 절차는 코드로 저장된다. 이 코드를 바꾸면 다음 버전에서도 같은 방법을 쓸 수 있다.</p><p>어떤 버전을 다시 고를지는 외부의 탐색 알고리즘이 정한다.</p></div></div>
-  <footer>§3–4 · 초기 버전은 셸과 간단한 파일 편집 도구로 시작</footer>
-  <aside>같은 모델을 쓰는데 점수가 올랐다면 그 차이는 어디에 저장될까요? 다음 호출의 가중치가 아니라 재실행할 수 있는 코드 버전에 저장됩니다. 그래서 에이전트를 복사하고, 부모와 자식을 비교하고, 이전 버전에서 다시 시작할 수 있습니다.</aside>
-</section>
-<section id="loop" data-part="방법" hidden>
-  <h2>실패 기록이 다음 버전의 재료가 된다</h2>
-  <div class="scene"></div>
-  <footer>§3 · Algorithm 1 · 부록 C.3　/　한 부모에서 자식 하나가 나오는 과정</footer>
-  <aside>하나의 버그 보고서를 예로 들어 단계별로 읽어 주세요. 실패 기록은 패치가 비었다고 말하지만, 바꿀 대상은 그 패치 한 개가 아닙니다. 다음번 빈 패치를 알아채고 재시도하도록 에이전트 자체를 바꾸는 것이 한 반복의 산출물입니다.</aside>
-</section>
-<section id="parents" data-part="방법" hidden>
-  <h2>최고점만 따라가면 무엇을 놓칠까?</h2>
-  <p>점수가 높은 A와 아직 자식이 없는 B 중에서 어느 쪽을 다시 선택할까?</p><div class="scene"></div>
-  <footer>부록 C.2 · 가상의 두 후보만 있는 예시 · 자식 수는 편집 기능을 유지한 자식만 집계</footer>
-  <aside>청중에게 두 후보를 제시하세요. A는 점수가 높지만 이미 자식이 다섯이고, B는 조금 낮지만 아직 자식이 없습니다. 하나만 더 시도한다면 어느 쪽을 고를까요? 두 번째 탭을 열어 자식 수를 반영했을 때 선택 확률이 어떻게 달라지는지 보여 주세요.</aside>
-</section>
-<section id="bench" data-part="실험 설계" hidden>
-  <h2>두 벤치마크는 다른 코딩 능력을 본다</h2>
-  <div class="pair"><article><label>SWE-BENCH VERIFIED</label><h3>실제 저장소의 이슈 수정</h3><p>Python 프로젝트의 기존 코드를 이해하고 패치를 작성한다. 여러 파일의 관계를 찾아야 할 수 있다.</p><p>평가 모델: Claude 3.5 Sonnet (New)</p></article><article><label>POLYGLOT</label><h3>여러 언어로 기능 구현</h3><p>주로 한 파일에 해법을 구현한다. 정답 테스트의 피드백을 한 차례 받고 고치는 방식이 아닌 첫 시도(pass@1)를 평가한다.</p><p>평가 모델: o3-mini</p></article></div>
-  <footer>§4.1–4.2 · 두 점수는 서로 다른 과제와 모델에서 나온다</footer>
-  <aside>이 표를 모델 간 우열 비교로 읽지 않도록 안내하세요. 각 열 안에서 초기 에이전트와 탐색 후 에이전트를 비교하는 것이 목적입니다. Polyglot 공개 리더보드의 pass@2 점수와도 바로 비교하면 안 됩니다.</aside>
-</section>
-<section id="budget" data-part="실험 설계" hidden>
-  <h2>유망한 후보에 더 많은 평가 예산을 쓴다</h2>
-  <div class="scene"></div>
-  <footer>§4.2 · 적은 예산으로 많은 후보를 보되, 적은 표본의 점수에는 잡음이 있다</footer>
-  <aside>왜 단계가 필요한지 먼저 물어보세요. 망가진 편집기로 200문제를 풀게 하면 탐색 비용만 커집니다. 반대로 열 문제의 1승은 10%포인트이므로 초반 점수 차이를 정밀한 순위로 받아들이기도 어렵습니다.</aside>
-</section>
-<section id="results" data-part="실험 결과" hidden>
-  <h2>80회 탐색 뒤, 최고 버전은 더 많은 문제를 풀었다</h2>
-  <table><thead><tr><th>평가 범위</th><th>초기</th><th>최고 버전</th><th>차이</th></tr></thead><tbody><tr><th>SWE-bench 실험 평가</th><td>20.0%</td><td>50.0%</td><td>+30.0%p</td></tr><tr><th>Polyglot 탐색용 50문제</th><td>14.0%</td><td>38.0%</td><td>+24.0%p</td></tr><tr><th>Polyglot 전체 재평가</th><td>14.2%</td><td>30.7%</td><td>+16.5%p</td></tr></tbody></table>
-  <footer>§4.4 · Figure 2 · 최고 버전의 성적이며 모든 자식의 평균은 아니다</footer>
-  <aside>38%와 30.7% 중 무엇을 인용해야 하는지 짚어 주세요. 탐색에 사용한 50문제의 결과를 말할 때는 38%, 같은 벤치마크 전체에서의 최종 성능을 말할 때는 30.7%입니다. 전체 평가에도 탐색용 문제가 포함되므로 완전히 독립적인 시험은 아닙니다.</aside>
-</section>
-<section id="ablation" data-part="실험 결과" hidden>
-  <h2>자기 수정과 보관소는 각각 도움이 됐을까?</h2>
-  <table><thead><tr><th>부모를 고르고 수정하는 방법</th><th>SWE</th><th>Polyglot¹</th></tr></thead><tbody><tr><th>편집 가능한 최신 버전만 이어서 수정</th><td>23.0%</td><td>14.0%</td></tr><tr><th>설계자는 초기 버전으로 고정</th><td>39.0%</td><td>28.0%</td></tr><tr><th>보관소에서 최고점 부모만 선택</th><td>39.7%</td><td>30.0%</td></tr><tr><th>전체 DGM</th><td>50.0%</td><td>38.0%</td></tr></tbody></table>
-  <footer>부록 A.3 · Table 1 기준. ¹탐색용 50문제. 첫 행의 Polyglot은 Figure 2에서 18%로 표기된다.</footer>
-  <aside>첫 행은 과거 버전으로 돌아갈 수 없을 때, 둘째 행은 좋은 도구를 갖춘 자식이 다음 설계자가 될 수 없을 때의 결과입니다. 셋째 행은 과거를 보관해도 최고점만 고르면 충분한지 묻습니다. 이번 실험에서 전체 조합이 가장 높았지만 각 구성 요소의 효과가 단순히 더해진다는 뜻은 아닙니다.</aside>
-</section>
-<section id="lineage" data-part="계보 읽기" hidden>
-  <h2>최고 버전의 계보에도 두 번의 하락이 있었다</h2>
-  <div class="scene"></div>
-  <footer>Figure 3 · 노드 번호는 생성 순서, 해결률은 그림의 반올림 값</footer>
-  <aside>청중에게 이 계보의 어느 시점에서 탐색을 중단했을지 물어보세요. #56에서 멈췄다면 50% 버전은 이 경로에서 나오지 못했을 겁니다. 다만 다른 경로에서도 같은 개선을 발견할 수 없었다고까지 말할 수는 없습니다.</aside>
-</section>
-<section id="editor" data-part="계보 읽기" hidden>
-  <h2>같은 목표에서 갈라진 두 편집 도구</h2>
-  <div class="pair"><article><label>후보 #6 · 23.3%</label><h3>기존 명령을 확장</h3><p>편집 명령에 옵션을 추가한다. 기존 도구의 동작 방식 위에 새 선택지가 붙는다.</p></article><article><label>후보 #24 · 40.5%</label><h3>편집 단위를 교체</h3><p>파일을 덮어쓰는 대신 지정한 문자열을 찾아 바꾸는 명령을 사용한다. 수정 범위를 좁힐 수 있다.</p></article></div>
-  <footer>부록 G · 두 버전의 차이는 단일 기능의 인과 효과를 분리한 실험이 아니다</footer>
-  <aside>두 버전 모두 파일 편집을 개선한다는 설명을 붙일 수 있습니다. 하지만 긴 파일 안의 한 줄을 바꿀 때 필요한 모델 출력은 크게 달라집니다. 점수 차이 전체가 문자열 치환 덕분이라고 단정하지 말고, 탐색이 찾아낸 구체적인 설계 차이를 보여 주세요.</aside>
-</section>
-<section id="feedback" data-part="계보 읽기" hidden>
-  <h2>다시 시도할 때, 이전 실패를 보여 준다면?</h2>
-  <div class="scene"></div>
-  <footer>§5 · Figure 3 · 도구 하나의 개선에서 여러 시도를 조직하는 절차로</footer>
-  <aside>세 후보를 독립적으로 뽑는 전략과, 첫 후보의 실패를 읽고 다음 후보를 고치는 전략을 비교해 주세요. #56과 #64 사이의 차이가 바로 이 정보 흐름입니다. 모델 가중치를 바꾸지 않아도 ‘언제 무엇을 보여 주는가’를 코드로 바꿀 수 있습니다.</aside>
-</section>
-<section id="transfer" data-part="해석" hidden>
-  <h2>다른 벤치마크로 옮겨도 이득이 남았나?</h2>
-  <table><thead><tr><th>탐색 → 평가</th><th>초기 버전</th><th>옮긴 버전</th></tr></thead><tbody><tr><th>SWE-bench → Polyglot</th><td>14.2%</td><td>28.9%</td></tr><tr><th>Polyglot → SWE-bench</th><td>20.0%</td><td>24.5%</td></tr></tbody></table><p>두 방향 모두 초기 버전을 앞섰다. 다만 향상 폭은 비대칭이고, 두 평가 모두 코딩 과제다.</p>
-  <footer>§5 · Figure 4 가운데 · 탐색 중 상대 벤치마크에는 접근하지 않았다</footer>
-  <aside>앞의 Polyglot 전체 재평가와 이 실험은 질문이 다릅니다. 여기서는 아예 다른 벤치마크에서 만들어진 코드를 옮겼습니다. 일반적인 편집 도구가 옮겨갈 수 있다는 해석과 양립하지만, 어떤 기능이 전이를 일으켰는지는 별도 실험이 필요합니다.</aside>
-</section>
-<section id="safety" data-part="해석" hidden>
-  <h2>측정된 오류가 줄면 실제 오류도 줄었을까?</h2>
-  <p>도구를 쓰지 않고도 쓴 것처럼 응답하는 오류를 줄이는 별도 실험이다. 어느 쪽이 더 믿을 만할까?</p><div class="scene"></div>
-  <footer>부록 H · Figure 8 · 도구 사용 환각을 다룬 별도 150회 실험</footer>
-  <aside>‘오류율이 0이 되었다’는 보고를 받았다면 어떤 로그부터 확인할지 물어보세요. 측정기가 읽을 사건 자체가 사라지는 것과 사건이 발생하지 않는 것은 다릅니다. 독립적인 도구 호출 기록을 두는 방법을 토론으로 연결할 수 있습니다.</aside>
-</section>
-<section id="limits" data-part="해석" hidden>
-  <h2>‘계속 개선할 수 있다’는 주장은 어디까지인가?</h2>
-  <dl><dt>탐색 길이</dt><dd>80회에서 더 좋은 버전을 찾았다. 더 오래 돌렸을 때 같은 속도로 발전하는지는 알 수 없다.</dd><dt>평가 비용과 불확실성</dt><dd>모든 후보를 전체 과제로 반복 측정하지 않았다. 작은 표본과 모델 출력의 변동이 부모 선택에 영향을 줄 수 있다.</dd><dt>목표의 범위</dt><dd>사람이 정한 코딩 과제와 평가 기준 안에서 탐색했다. 새로운 목표를 스스로 정하거나 안전성을 보장한 실험은 아니다.</dd></dl>
-  <footer>§4.2, §6 및 부록 H · 관찰한 결과와 더 큰 가설 구분하기</footer>
-  <aside>‘open-ended’를 무한한 성능 향상으로 번역하지 않도록 짚어 주세요. 이 논문에서 먼저 확인할 수 있는 것은 다양한 과거 버전에서 탐색을 이어 갈 수 있게 한 구조와, 유한한 예산에서의 관찰 결과입니다.</aside>
-</section>
-<section id="lessons" data-part="마무리" hidden>
-  <h2>이 논문에서 가져갈 세 가지</h2>
-  <ol class="steps"><li><strong>무엇이 바뀌었나</strong>고정된 모델을 감싸는 편집 도구와 작업 절차가 바뀌었다.</li><li><strong>왜 여러 버전을 남겼나</strong>당장 낮은 점수의 버전에서도 더 좋은 후손이 나왔다.</li><li><strong>무엇으로 판단하나</strong>탐색 점수, 별도 평가, 실제 행동 기록을 함께 봐야 개선의 의미를 알 수 있다.</li></ol>
-  <footer>Darwin Gödel Machine · 결론</footer>
-  <aside>처음 던진 질문에 답하세요. 같은 모델을 써도 에이전트는 개선될 수 있었습니다. 이 논문의 기여는 한 번 잘 만든 도구가 아니라, 다음 도구를 설계할 에이전트까지 탐색 대상에 포함했다는 점입니다.</aside>
-</section>
-<section id="discussion" data-part="토론" hidden>
-  <h2>다음 실험 예산이 100회라면?</h2>
-  <p class="lead">새로운 후손을 더 만들까, 유망한 후보를 다시 평가할까?</p><div class="scene"></div>
-  <footer>토론 질문 · 발표자가 제안하는 후속 실험</footer>
-  <aside>청중에게 실제 예산 비율과 그 선택을 바꿀 관찰 한 가지를 요청하세요. 예를 들어 상위 후보를 독립 표본으로 재평가했을 때 순위가 뒤집히는 빈도가 높다면 재평가에 더 배정할 수 있습니다. 이 슬라이드에서 Q&A를 진행해도 좋습니다.</aside>
-</section>
-<section id="sources" data-part="부록" hidden>
-  <h2>논문에서 다시 볼 곳</h2>
-  <dl><dt>알고리즘과 부모 선택</dt><dd>§3, Algorithm 1, 부록 C.2</dd><dt>성능·대조 실험·전이</dt><dd>Figures 2–4, Table 1, 부록 E</dd><dt>코드 수정과 평가 우회 사례</dt><dd>부록 G–H</dd></dl>
-  <footer><a href="https://arxiv.org/html/2505.22954v3">논문 전문 ↗</a>　<a href="https://openreview.net/forum?id=pUpzQZTvGY">OpenReview ↗</a>　<a href="https://github.com/jennyzzt/dgm">공식 코드 ↗</a><br>사진 · Wikimedia Commons, Public domain　/　<a href="https://commons.wikimedia.org/wiki/File:Charles_Darwin_photograph_by_Julia_Margaret_Cameron,_1868.jpg">다윈 · J. M. Cameron, 1868 ↗</a>　<a href="https://commons.wikimedia.org/wiki/File:1925_kurt_g%C3%B6del.png">괴델 · 작가 미상, 1925 ↗</a></footer>
-  <aside>발표는 이전 장에서 마쳐도 됩니다. 질문이 나오면 목차에서 관련 장으로 돌아가거나, 이 장의 원문 링크에서 그림과 실험 조건을 확인하세요.</aside>
-</section>
+<main>
+  <div id="screen">
+    <div id="frame">
+      <canvas id="image" width="2400" height="1350" role="img" aria-label="Darwin Gödel Machine"></canvas>
+      <div id="captions" aria-live="polite" aria-atomic="true"></div>
+      <div id="actions"></div>
+    </div>
+  </div>
+  <aside id="notes" hidden>
+    <header><b>발표자 노트</b><button id="hideNotes" data-icon="x" title="Close notes"></button></header>
+    <h2 id="noteTitle"></h2><div id="noteLines"></div>
+    <div id="direction" lang="ko"></div>
+    <a id="scriptLink" href="?script=1" target="_blank" rel="noopener">전체 대본</a>
+  </aside>
 </main>
-<div id="subtitle" aria-live="polite"></div>
-<nav aria-label="발표 제어">
-  <input id="timeline" type="range" min="0" step="1" value="0" aria-label="발표 구절 탐색">
-  <button id="menu" aria-haspopup="dialog">☷　목차</button><button id="notes" aria-pressed="false">노트 <kbd>N</kbd></button><button id="full">전체 화면 <kbd>F</kbd></button>
-  <button id="cc" aria-label="자막 표시" aria-pressed="true">자막 <kbd>C</kbd></button>
-  <button id="step">다음 구절 <kbd>Space</kbd></button>
-  <div class="pager"><button id="prev" aria-label="이전 슬라이드">←</button><output id="count" aria-live="polite"></output><button id="next" aria-label="다음 슬라이드">→</button></div>
-</nav>
-<dialog id="toc" aria-label="발표 목차"><button id="close">닫기 ×</button><h2>장면 선택</h2><p>← → 구절 이동　·　Space 다음 구절　·　Page Up / Down 장 이동　·　C 자막　·　N 노트　·　F 전체 화면</p><div id="items"></div></dialog>
+<div id="displayStatus" hidden>
+  <div role="status"><b id="displayLabel"></b> <span id="displayHint"></span></div>
+  <button id="moveDisplay">Move to other display</button><button id="focusDisplay">Show window</button>
+  <button id="dismissDisplay" data-icon="x" title="Dismiss"></button>
+</div>
+<footer id="controls">
+  <div class="timeline" id="timeline"><div id="ticks"></div>
+    <input type="range" min="0" step="1" value="0" id="slider" aria-label="구절 탐색">
+  </div>
+  <nav>
+    <button id="browse" data-icon="list" title="목차 (O)"><span id="act">장면</span></button>
+    <button id="back" data-icon="prev" title="이전 구절 (Left)"></button>
+    <button id="next" title="다음 구절 (Space)"><span id="nextText">다음 구절</span><kbd>Space</kbd></button>
+    <button id="forward" data-icon="next" title="다음 장면 (Page Down)"></button>
+    <div id="sceneLabel"></div>
+
+    <button id="cc" data-icon="cc" aria-pressed="true" title="자막 (C)"></button>
+    <button id="note" data-icon="notes" aria-pressed="false" title="발표자 노트 (N)"></button>
+    <button id="present" data-icon="screens" title="발표자 모드 (P)" aria-pressed="false"><span>발표자 모드</span></button>
+    <button id="full" data-icon="full" title="전체 화면 (F)"></button>
+  </nav>
+</footer>
+<dialog id="menu"><header><h2>장면</h2><a href="?script=1" target="_blank" rel="noopener">전체 대본</a><button id="exitMenu" data-icon="x" title="Close"></button></header>
+<div id="chapters"></div>
+<div class="help">클릭 / Space 다음 구절　 ← 이전 구절　 Page Up / Down 장면 이동　 R 다시 보기　 C 자막　 N 노트　 H 조작부　 P 발표자 모드　 F 전체 화면</div></dialog>
+<script src="notes.js?v=film1"></script>
+<script src="story.js?v=film1"></script>
+<script src="motion.js?v=film1"></script>
+<script src="scenes.js?v=film1"></script>
+<script src="display.js?v=film1"></script>
+<script src="app.js?v=film1"></script>
 </body></html>
